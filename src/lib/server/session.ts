@@ -9,6 +9,23 @@ import type { SystemStore, UserStore } from "./store/types";
 import { supabaseServer, supabaseService } from "./supabase";
 
 export const DEMO_COOKIE = "gt_demo";
+/** "seeded" = synthetic data; "empty" = start-from-scratch demo. */
+export const DEMO_KIND_COOKIE = "gt_demo_kind";
+
+// Serverless instances don't share memory. The synthetic demo is deterministic,
+// so any instance that hasn't seen this visitor rebuilds the same data on demand.
+const seeding = new Map<string, Promise<void>>();
+async function ensureDemoSeeded(uid: string) {
+  const store = new MemoryUserStore(uid);
+  if (await store.getProfile()) return;
+  let p = seeding.get(uid);
+  if (!p) {
+    const { seedDemo } = await import("./demo");
+    p = seedDemo({ userId: uid, email: null, demo: true, store, system: new MemorySystemStore() }).finally(() => seeding.delete(uid));
+    seeding.set(uid, p);
+  }
+  await p;
+}
 
 export interface AppContext {
   userId: string;
@@ -26,6 +43,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
     const jar = await cookies();
     const uid = jar.get(DEMO_COOKIE)?.value;
     if (!uid || !UUID.test(uid)) return null;
+    if (jar.get(DEMO_KIND_COOKIE)?.value !== "empty") await ensureDemoSeeded(uid);
     return { userId: uid, email: null, demo: true, store: new MemoryUserStore(uid), system: new MemorySystemStore() };
   }
   const db = await supabaseServer();

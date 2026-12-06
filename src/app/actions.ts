@@ -2,7 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { reconciliationDelta } from "@/lib/domain/ledger";
@@ -72,7 +72,9 @@ export async function signUp(_: unknown, form: FormData): Promise<ActionResult<v
   const parsed = credentials.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]!.message };
   const db = await supabaseServer();
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const origin = process.env.NEXT_PUBLIC_APP_URL || (host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : "");
   const { data, error } = await db.auth.signUp({ ...parsed.data, options: { emailRedirectTo: origin ? `${origin}/auth/callback` : undefined } });
   if (error) return { ok: false, error: "לא הצלחנו ליצור חשבון. ייתכן שהאימייל כבר רשום." };
   if (!data.session) return { ok: true, data: undefined };

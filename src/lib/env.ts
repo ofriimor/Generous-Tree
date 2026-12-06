@@ -3,9 +3,11 @@
  * exposed to the browser except NEXT_PUBLIC_* values.
  */
 export const env = {
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
-  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "",
+  // Supports both classic (anon / service_role) and new (publishable / secret) Supabase key names,
+  // as provisioned by the Vercel Marketplace integration.
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "",
+  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "",
   demoMode: process.env.DEMO_MODE === "true" || (!process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NODE_ENV !== "production") || process.env.DEMO_MODE === "1",
   aiProvider: (process.env.AI_PROVIDER ?? "anthropic") as "anthropic" | "openai" | "none",
   anthropicKey: process.env.ANTHROPIC_API_KEY ?? "",

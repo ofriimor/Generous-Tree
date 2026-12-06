@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { bucketLabel, daysBetween, PERIOD_LABELS, pickGranularity, previousPeriod, resolvePeriod, WEEKDAYS, localDate, inRange, type PeriodKey } from "@/lib/domain/periods";
+import { addDays, bucketLabel, daysBetween, PERIOD_LABELS, pickGranularity, previousPeriod, resolvePeriod, WEEKDAYS, localDate, inRange, type PeriodKey } from "@/lib/domain/periods";
 import { budgetStatuses, cashflow, cashflowSeries, categoryBreakdown, detectRecurring, detectUnusual, essentialSplit, spendingByMonthThird, spendingByWeekday, topMerchants } from "@/lib/domain/reports";
 import { toMoneyString, ZERO } from "@/lib/money";
 import { requireOnboarded } from "@/lib/server/session";
@@ -19,7 +19,12 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const earliest = fin.transactions.length ? localDate(fin.transactions[fin.transactions.length - 1]!.occurredAt) : fin.today;
   const custom = sp.from && sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.from) && /^\d{4}-\d{2}-\d{2}$/.test(sp.to) ? { start: sp.from, end: sp.to } : undefined;
   const range = resolvePeriod(key, fin.today, { custom, earliest });
-  const prev = key === "all" ? null : previousPeriod(key, range);
+  // Compare like with like: while a period is in progress, use the same number of elapsed days of the previous one.
+  const fullPrev = key === "all" ? null : previousPeriod(key, range);
+  const prev =
+    fullPrev && inRange(fin.today, range)
+      ? { start: fullPrev.start, end: [addDays(fullPrev.start, daysBetween(range.start, fin.today)), fullPrev.end].sort()[0]! }
+      : fullPrev;
   const months = Math.max(1, Math.round((daysBetween(range.start, range.end) + 1) / 30.4));
 
   const cf = cashflow(fin, range, { today: fin.today });

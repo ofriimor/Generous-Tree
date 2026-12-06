@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "@fontsource-variable/rubik/wght.css";
+
+/*
+ * עץ נדיב design tokens. Brand: Sulpher Yellow #F5ECC2, Cossack Green #437742,
+ * Salvia Blue #97ACC8 + warm neutrals. Text-safe variants (≥ 4.5:1 on paper)
+ * are used for any colored text; the raw brand tones are for fills.
+ */
+@theme {
+  --font-sans: var(--font-brand, "Rubik Variable"), "Rubik", "Assistant", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #faf9f5;
+  --color-card: #ffffff;
+  --color-ink: #20241f;
+  --color-ink-2: #4a5047;
+  --color-ink-3: #6b7067;
+  --color-mist: #e9e9e3;
+  --color-line: #e2e1d9;
+
+  --color-cream: #f5ecc2;
+  --color-cream-2: #faf5df;
+  --color-green: #437742;
+  --color-green-ink: #3a6939;
+  --color-green-deep: #2b4f2b;
+  --color-green-soft: #e4eee1;
+  --color-blue: #97acc8;
+  --color-blue-ink: #4c6589;
+  --color-blue-soft: #e8edf5;
+  --color-clay: #bc7265;
+  --color-clay-ink: #9a4e41;
+  --color-clay-soft: #f6e6e2;
+  --color-sun: #e2b84f;
+
+  --radius-card: 1.5rem;
+  --radius-xl2: 1.25rem;
+
+  --shadow-soft: 0 1px 2px rgb(32 36 31 / 0.04), 0 4px 16px rgb(32 36 31 / 0.05);
+  --shadow-lift: 0 2px 6px rgb(32 36 31 / 0.06), 0 12px 32px rgb(32 36 31 / 0.08);
+
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-cream);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Numbers, tickers and amounts keep LTR shaping inside RTL text. */
+  .num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+  }
+  .card {
+    background: var(--color-card);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink-3);
+  }
+  .privacy-blur {
+    filter: blur(9px);
+    user-select: none;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-mist) 25%, #f2f1ec 50%, var(--color-mist) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+    border-radius: 0.75rem;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Recharts: inherit the brand font and keep axis text quiet. */
+.recharts-text {
+  font-family: var(--font-sans);
+  fill: var(--color-ink-3);
+}
+.recharts-surface:focus,
+.recharts-wrapper:focus,
+.recharts-sector:focus {
+  outline: none;
+}

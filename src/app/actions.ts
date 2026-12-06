@@ -14,7 +14,7 @@ import { aiClassifier } from "@/lib/server/ai/classifier";
 import { parseCsv, type CsvMapping } from "@/lib/csv";
 import { seedDemo } from "@/lib/server/demo";
 import { MemorySystemStore, MemoryUserStore } from "@/lib/server/store/memory";
-import { DEMO_COOKIE, getContext, requireContext } from "@/lib/server/session";
+import { DEMO_COOKIE, DEMO_KIND_COOKIE, getContext, requireContext } from "@/lib/server/session";
 import { createIngestToken, revokeIngestToken } from "@/lib/server/services/ingest";
 import { completeOnboarding, type OnboardingInput } from "@/lib/server/services/onboarding";
 import { loadFinance } from "@/lib/server/services/overview";
@@ -44,6 +44,7 @@ export async function startDemo() {
   const uid = crypto.randomUUID();
   const jar = await cookies();
   jar.set(DEMO_COOKIE, uid, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7 });
+  jar.set(DEMO_KIND_COOKIE, "seeded", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7 });
   await seedDemo({ userId: uid, email: null, demo: true, store: new MemoryUserStore(uid), system: new MemorySystemStore() });
   redirect("/");
 }
@@ -52,6 +53,7 @@ export async function startEmptyDemo() {
   if (!isDemo()) redirect("/login");
   const jar = await cookies();
   jar.set(DEMO_COOKIE, crypto.randomUUID(), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7 });
+  jar.set(DEMO_KIND_COOKIE, "empty", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7 });
   redirect("/onboarding");
 }
 
@@ -80,6 +82,7 @@ export async function signUp(_: unknown, form: FormData): Promise<ActionResult<v
 export async function signOut() {
   if (isDemo()) {
     (await cookies()).delete(DEMO_COOKIE);
+    (await cookies()).delete(DEMO_KIND_COOKIE);
   } else {
     const db = await supabaseServer();
     await db.auth.signOut();

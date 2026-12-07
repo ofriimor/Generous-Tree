@@ -99,7 +99,7 @@ export async function submitOnboarding(input: OnboardingInput): Promise<ActionRe
     const ctx = await requireContext();
     await completeOnboarding(ctx, input);
   });
-  if (res.ok) redirect("/plan");
+  if (res.ok) redirect("/");
   return res;
 }
 
